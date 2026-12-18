@@ -1,4 +1,5 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -12,8 +13,60 @@
     <!-- App-Icon (SVG Favicon + dynamisches PNG Apple-Touch-Icon) -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23469110'/%3E%3Cpath d='M72 28C48 28 30 44 30 68c0 3 .5 5.5 1 7.5 2 .5 4.5 1 7.5 1 24 0 40-18 40-42 0-3-.5-5-1.5-6.5z' fill='%23FFFF66'/%3E%3Cpath d='M32 74c9-12 20-23 33-32' stroke='%232d600a' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
+
     <!-- Tailwind CSS -->
-<!-- ... existing code ... -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- HTML5-QRCode Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        mint: {
+                            50: '#f3f9ee',
+                            100: '#e2f1d5',
+                            200: '#c5e3ab',
+                            400: '#65b32a',
+                            500: '#469110',
+                            600: '#39770d',
+                            700: '#2d600a',
+                        },
+                        sun: {
+                            50: '#ffffed',
+                            100: '#ffffc2',
+                            200: '#ffff8f',
+                            400: '#FFFF66',
+                            500: '#e6e635',
+                        },
+                        coral: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -5px rgba(45, 96, 10, 0.06)',
+                        'card': '0 4px 20px -2px rgba(70, 145, 16, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
         body {
             background-color: #f8faf3;
             color: #14220a;
@@ -23,7 +76,226 @@
             padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
         }
         .ring-progress {
-<!-- ... existing code ... -->
+            transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        .bar-progress {
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .recording-pulse {
+            animation: pulse-ring 1.5s infinite;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c5e3ab;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-28 sm:pb-12 selection:bg-sun-400 selection:text-mint-700">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-mint-100">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-mint-500 to-mint-700 flex items-center justify-center text-sun-400 shadow-md shadow-mint-500/25">
+                    <i data-lucide="leaf" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-bold text-lg tracking-tight text-slate-900 leading-none">NutriFlow</h1>
+                        <span id="save-status-badge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-mint-100 text-mint-700 transition-opacity">Gespeichert</span>
+                    </div>
+                    <span class="text-xs text-slate-400 font-medium">Smart Nutrition & Fit</span>
+                </div>
+            </div>
+
+            <!-- Date Navigation -->
+            <div class="flex items-center bg-mint-50/90 p-1 rounded-2xl border border-mint-200/60">
+                <button onclick="changeDate(-1)" class="p-2 rounded-xl hover:bg-white hover:shadow-sm text-mint-700 transition" title="Vorheriger Tag">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <div class="relative flex items-center px-1 sm:px-2">
+                    <button onclick="document.getElementById('date-picker').showPicker?.() || document.getElementById('date-picker').focus()" class="flex items-center gap-1.5 text-sm font-semibold text-slate-800 px-2 py-1 rounded-lg hover:bg-white/80 transition">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-mint-600"></i>
+                        <span id="date-label">Heute</span>
+                    </button>
+                    <input type="date" id="date-picker" onchange="selectDate(this.value)" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
+                </div>
+                <button onclick="changeDate(1)" class="p-2 rounded-xl hover:bg-white hover:shadow-sm text-mint-700 transition" title="Nächster Tag">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Coach & Settings Buttons -->
+            <div class="flex items-center gap-1.5">
+                <button onclick="openCoachModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-sun-400 hover:bg-sun-500 text-mint-700 font-bold text-xs transition border border-mint-500/20 shadow-sm" title="KI-Ernährungs-Coach">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">KI-Coach</span>
+                </button>
+                <button onclick="openSettingsModal()" class="p-2.5 rounded-2xl bg-mint-50 hover:bg-mint-100 text-mint-700 transition border border-mint-200/70" title="Ziele, API-Key & Backup">
+                    <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
+
+        <!-- Dashboard Hero Card: Calorie Ring & Macros -->
+        <section class="bg-white rounded-3xl p-6 shadow-soft border border-mint-100 relative overflow-hidden">
+            <!-- Subtle decorative gradient blobs in #469110 & #FFFF66 -->
+            <div class="absolute -top-24 -right-24 w-60 h-60 bg-sun-400/35 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-56 h-56 bg-mint-200/40 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative flex flex-col md:flex-row items-center justify-between gap-6">
+                <!-- Left: Calorie Goal & Eaten Stats -->
+                <div class="flex md:flex-col items-center justify-around w-full md:w-auto gap-3 order-2 md:order-1">
+                    <div class="bg-sun-50/90 border border-sun-200 rounded-2xl px-4 py-2.5 text-center min-w-[130px]">
+                        <div class="flex items-center justify-center gap-1 text-[11px] font-bold text-mint-700 uppercase tracking-wider mb-0.5">
+                            <i data-lucide="target" class="w-3.5 h-3.5 text-mint-600"></i> Tagesziel
+                        </div>
+                        <div class="text-lg font-extrabold text-slate-900"><span id="stat-goal">2100</span> <span class="text-xs font-medium text-slate-500">kcal</span></div>
+                    </div>
+
+                    <div class="bg-mint-50/90 border border-mint-200/80 rounded-2xl px-4 py-2.5 text-center min-w-[130px]">
+                        <div class="flex items-center justify-center gap-1 text-[11px] font-bold text-mint-700 uppercase tracking-wider mb-0.5">
+                            <i data-lucide="utensils" class="w-3.5 h-3.5"></i> Gegessen
+                        </div>
+                        <div class="text-lg font-extrabold text-slate-900"><span id="stat-eaten">0</span> <span class="text-xs font-medium text-slate-500">kcal</span></div>
+                    </div>
+                </div>
+
+                <!-- Center: Main Calorie Progress Ring -->
+                <div class="relative flex items-center justify-center order-1 md:order-2">
+                    <svg class="w-52 h-52" viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="84" fill="none" stroke="#eef5e6" stroke-width="14" />
+                        <circle id="calorie-ring" cx="100" cy="100" r="84" fill="none" stroke="#469110" stroke-width="14" stroke-linecap="round"
+                            stroke-dasharray="527.79" stroke-dashoffset="527.79" class="ring-progress" />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                        <span id="ring-status-label" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Verbleibend</span>
+                        <span id="ring-remaining-value" class="text-3xl font-extrabold text-slate-900 tracking-tight my-0.5">2100</span>
+                        <span class="text-xs font-medium text-slate-500">von <span id="ring-goal-value" class="font-semibold text-slate-700">2100</span> kcal</span>
+                    </div>
+                </div>
+
+                <!-- Right: Macro Progress Bars -->
+                <div class="w-full md:w-64 space-y-3.5 order-3">
+                    <!-- Protein -->
+                    <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-100">
+                        <div class="flex justify-between items-center text-xs mb-1.5">
+                            <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Protein
+                            </span>
+                            <span class="font-semibold text-slate-600"><span id="macro-protein-val" class="text-slate-900 font-bold">0</span> / <span id="macro-protein-goal">140</span>g</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden">
+                            <div id="macro-protein-bar" class="h-full bg-blue-500 rounded-full bar-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Carbs -->
+                    <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-100">
+                        <div class="flex justify-between items-center text-xs mb-1.5">
+                            <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Kohlenhydrate
+                            </span>
+                            <span class="font-semibold text-slate-600"><span id="macro-carbs-val" class="text-slate-900 font-bold">0</span> / <span id="macro-carbs-goal">225</span>g</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden">
+                            <div id="macro-carbs-bar" class="h-full bg-amber-400 rounded-full bar-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Fat -->
+                    <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-100">
+                        <div class="flex justify-between items-center text-xs mb-1.5">
+                            <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Fett
+                            </span>
+                            <span class="font-semibold text-slate-600"><span id="macro-fat-val" class="text-slate-900 font-bold">0</span> / <span id="macro-fat-goal">68</span>g</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden">
+                            <div id="macro-fat-bar" class="h-full bg-rose-400 rounded-full bar-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Separate Informative Activity Banner -->
+            <div class="relative mt-5 pt-4 border-t border-mint-100 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-coral-100 text-coral-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="flame" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-slate-700">Bewegung & Sport <span class="font-normal text-slate-400">(separat erfasst)</span></div>
+                        <div class="text-[11px] text-slate-400" id="hero-activity-minutes">0 Min. aktiv</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm font-extrabold text-coral-600 bg-coral-50 border border-coral-100 px-3 py-1 rounded-xl">
+                        <span id="stat-burned">0</span> kcal verbrannt
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Action Bar -->
+        <section class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+            <button onclick="openFoodModal('text')" class="flex flex-col sm:flex-row items-center justify-center gap-2 bg-white hover:bg-sun-50 text-slate-800 hover:text-mint-700 font-semibold text-xs sm:text-sm py-3.5 px-3 rounded-2xl shadow-sm border border-mint-100 hover:border-mint-300 transition">
+                <div class="w-8 h-8 rounded-xl bg-sun-400 text-mint-700 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <span>KI-Text</span>
+            </button>
+
+            <button onclick="openFoodModal('voice')" class="flex flex-col sm:flex-row items-center justify-center gap-2 bg-white hover:bg-blue-50 text-slate-800 hover:text-blue-700 font-semibold text-xs sm:text-sm py-3.5 px-3 rounded-2xl shadow-sm border border-mint-100 hover:border-blue-200 transition">
+                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                    <i data-lucide="mic" class="w-4 h-4"></i>
+                </div>
+                <span>Sprache</span>
+            </button>
+
+            <button onclick="openFoodModal('photo')" class="flex flex-col sm:flex-row items-center justify-center gap-2 bg-white hover:bg-purple-50 text-slate-800 hover:text-purple-700 font-semibold text-xs sm:text-sm py-3.5 px-3 rounded-2xl shadow-sm border border-mint-100 hover:border-purple-200 transition">
+                <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                </div>
+                <span>Foto-Scan</span>
+            </button>
+
+            <button onclick="openFoodModal('barcode')" class="flex flex-col sm:flex-row items-center justify-center gap-2 bg-white hover:bg-amber-50 text-slate-800 hover:text-amber-700 font-semibold text-xs sm:text-sm py-3.5 px-3 rounded-2xl shadow-sm border border-mint-100 hover:border-amber-200 transition">
+                <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+                </div>
+                <span>Barcode</span>
+            </button>
+
+            <button onclick="openCoachModal()" class="flex flex-col sm:flex-row items-center justify-center gap-2 bg-white hover:bg-sun-50 text-slate-800 hover:text-mint-700 font-semibold text-xs sm:text-sm py-3.5 px-3 rounded-2xl shadow-sm border border-mint-100 hover:border-mint-300 transition">
+                <div class="w-8 h-8 rounded-xl bg-mint-100 text-mint-700 flex items-center justify-center">
+                    <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
+                </div>
+                <span>KI-Coach</span>
+            </button>
+
             <button onclick="openActivityModal()" class="flex flex-col sm:flex-row items-center justify-center gap-2 bg-gradient-to-r from-coral-500 to-orange-500 hover:from-coral-600 hover:to-orange-600 text-white font-semibold text-xs sm:text-sm py-3.5 px-3 rounded-2xl shadow-md shadow-coral-500/20 transition">
                 <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center">
                     <i data-lucide="flame" class="w-4 h-4"></i>
@@ -46,22 +318,373 @@
                 </button>
             </div>
             <div id="favorites-bar" class="flex items-center gap-2 overflow-x-auto pb-1">
-                <!-- Dynamische 1-Klick-Favoriten & Gestern-Chips -->
+                <!-- Dynamische 1-Klick-Favoriten -->
             </div>
         </section>
 
         <!-- Diary Section: Two Clearly Separated Lists -->
-<!-- ... existing code ... -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LIST 1: Meals & Food -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="bg-white rounded-3xl p-4 shadow-soft border border-mint-100 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-2xl bg-mint-100 text-mint-600 flex items-center justify-center">
+                            <i data-lucide="utensils" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800 leading-tight">1. Mahlzeiten & Lebensmittel</h2>
+                            <p class="text-xs text-slate-500 font-medium" id="meals-header-summary">0 kcal • 0g P • 0g KH • 0g F</p>
+                        </div>
+                    </div>
+                    <button onclick="openFoodModal('text')" class="text-xs font-semibold text-mint-700 bg-sun-400 hover:bg-sun-500 border border-mint-500/20 px-3 py-2 rounded-xl transition flex items-center gap-1 shadow-sm">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Hinzufügen
+                    </button>
+                </div>
+
+                <!-- Meals Categories Container -->
+                <div id="meals-container" class="space-y-3.5"></div>
+            </div>
+
+            <!-- LIST 2: Movement & Sports -->
+            <div class="lg:col-span-5 space-y-4">
+                <div class="bg-white rounded-3xl p-5 shadow-soft border border-mint-100">
+                    <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-2xl bg-coral-100 text-coral-600 flex items-center justify-center">
+                                <i data-lucide="flame" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-base font-bold text-slate-800 leading-tight">2. Bewegung & Sport</h2>
+                                <p class="text-xs text-slate-500 font-medium" id="activity-summary-sub">0 Min. • 0 kcal verbrannt</p>
+                            </div>
+                        </div>
+                        <button onclick="openActivityModal()" class="text-xs font-semibold text-coral-700 bg-coral-50 hover:bg-coral-100 border border-coral-200/70 px-3 py-2 rounded-xl transition flex items-center gap-1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Sport
+                        </button>
+                    </div>
+
+                    <div id="activities-list" class="mt-3 space-y-2">
+                        <!-- Dynamic activities -->
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
     <!-- Mobile Sticky Bottom Action Bar -->
     <div class="fixed bottom-0 inset-x-0 sm:hidden bg-white/95 backdrop-blur-md border-t border-mint-100 px-4 pt-2.5 ios-safe-bottom z-30 flex items-center justify-around gap-2">
         <button onclick="openFoodModal('text')" class="flex-1 bg-mint-500 hover:bg-mint-600 text-white font-semibold text-xs py-3 rounded-2xl shadow-lg shadow-mint-500/25 flex items-center justify-center gap-1.5">
-<!-- ... existing code ... -->
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Mahlzeit
+        </button>
+        <button onclick="openCoachModal()" class="flex-1 bg-sun-400 hover:bg-sun-500 text-mint-700 font-bold text-xs py-3 rounded-2xl shadow-md border border-mint-500/20 flex items-center justify-center gap-1.5">
+            <i data-lucide="bot" class="w-4 h-4"></i> KI-Coach
+        </button>
+        <button onclick="openActivityModal()" class="flex-1 bg-coral-500 hover:bg-coral-600 text-white font-semibold text-xs py-3 rounded-2xl shadow-lg shadow-coral-500/25 flex items-center justify-center gap-1.5">
+            <i data-lucide="flame" class="w-4 h-4"></i> Sport
+        </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: MULTIMODAL FOOD INPUT (Text, Voice, Photo, QR/Barcode)       -->
+    <!-- ===================================================================== -->
+    <div id="food-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-mint-100 flex items-center justify-between bg-mint-50/50">
+                <h3 id="food-modal-title" class="font-bold text-lg text-slate-800">Mahlzeit erfassen</h3>
+                <button onclick="closeFoodModal()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Input Mode Tabs -->
+            <div class="grid grid-cols-4 gap-1 p-2 bg-mint-50/80 mx-5 mt-4 rounded-2xl border border-mint-100">
+                <button type="button" onclick="switchFoodTab('text')" id="tab-btn-text" class="food-tab-btn py-2 px-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 transition">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> Text / KI
+                </button>
+                <button type="button" onclick="switchFoodTab('voice')" id="tab-btn-voice" class="food-tab-btn py-2 px-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 transition">
+                    <i data-lucide="mic" class="w-4 h-4"></i> Sprache
+                </button>
+                <button type="button" onclick="switchFoodTab('photo')" id="tab-btn-photo" class="food-tab-btn py-2 px-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 transition">
+                    <i data-lucide="camera" class="w-4 h-4"></i> Foto
+                </button>
+                <button type="button" onclick="switchFoodTab('barcode')" id="tab-btn-barcode" class="food-tab-btn py-2 px-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 transition">
+                    <i data-lucide="scan-barcode" class="w-4 h-4"></i> Barcode
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+
+                <!-- TAB 1: TEXT / KI -->
+                <div id="tab-panel-text" class="food-tab-panel space-y-3">
+                    <label class="block text-xs font-semibold text-slate-600">Was hast du gegessen? (KI berechnet Kalorien & Makros)</label>
+                    <div class="relative">
+                        <textarea id="ai-food-text" rows="2" placeholder="z. B. 2 Rühreier, 1 Scheibe Vollkornbrot mit Butter und ein Cappuccino..."
+                            class="w-full rounded-2xl border border-slate-200 bg-slate-50/50 p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500 focus:bg-white transition"></textarea>
+                    </div>
+                    <button type="button" onclick="analyzeFoodText()" id="btn-analyze-text"
+                        class="w-full py-3 rounded-2xl bg-gradient-to-r from-mint-500 to-mint-700 hover:from-mint-600 hover:to-mint-700 text-sun-400 font-bold text-sm shadow-md shadow-mint-500/20 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Mit KI analysieren
+                    </button>
+                </div>
+
+                <!-- TAB 2: VOICE INPUT -->
+                <div id="tab-panel-voice" class="food-tab-panel hidden space-y-4 text-center py-2">
+                    <p class="text-xs text-slate-500">Tippe auf das Mikrofon und sprich deine Mahlzeit ein (z. B. <em>„Ein Teller Spaghetti Bolognese und ein Glas Apfelschorle“</em>).</p>
+                    <div class="flex justify-center">
+                        <button type="button" onclick="toggleVoiceRecording()" id="btn-voice-record"
+                            class="w-20 h-20 rounded-full bg-blue-500 hover:bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-500/30 transition">
+                            <i data-lucide="mic" class="w-8 h-8"></i>
+                        </button>
+                    </div>
+                    <div id="voice-status" class="text-xs font-semibold text-slate-500">Bereit zur Aufnahme</div>
+                    <div id="voice-transcript-box" class="hidden bg-blue-50/70 border border-blue-100 rounded-2xl p-3 text-sm text-slate-700 italic"></div>
+                </div>
+
+                <!-- TAB 3: PHOTO SCAN -->
+                <div id="tab-panel-photo" class="food-tab-panel hidden space-y-3">
+                    <label class="block text-xs font-semibold text-slate-600">Mahlzeit fotografieren oder Bild hochladen</label>
+                    <label class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed border-purple-200 hover:border-purple-400 rounded-2xl bg-purple-50/40 hover:bg-purple-50 cursor-pointer transition overflow-hidden relative">
+                        <div id="photo-placeholder" class="flex flex-col items-center justify-center text-purple-600 p-4 text-center">
+                            <i data-lucide="camera" class="w-8 h-8 mb-1.5"></i>
+                            <span class="text-xs font-semibold">Kamera öffnen oder Foto wählen</span>
+                            <span class="text-[11px] text-slate-400 mt-0.5">KI erkennt Gericht & Nährwerte automatisch</span>
+                        </div>
+                        <img id="photo-preview" src="" alt="Vorschau" class="hidden w-full h-full object-cover">
+                        <input type="file" id="food-photo-input" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="analyzeFoodPhoto()" id="btn-analyze-photo" class="hidden w-full py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm shadow-md shadow-purple-500/20 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Foto mit KI auswerten
+                    </button>
+                </div>
+
+                <!-- TAB 4: QR / BARCODE SCANNER -->
+                <div id="tab-panel-barcode" class="food-tab-panel hidden space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">EAN-Barcode scannen (OpenFoodFacts)</span>
+                        <button type="button" onclick="toggleBarcodeScanner()" id="btn-toggle-scanner" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 hover:bg-amber-200 transition flex items-center gap-1">
+                            <i data-lucide="video" class="w-3.5 h-3.5"></i> Kamera starten
+                        </button>
+                    </div>
+
+                    <div id="qr-reader-wrapper" class="hidden rounded-2xl overflow-hidden border border-slate-200 bg-black">
+                        <div id="qr-reader" class="w-full"></div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="text" id="barcode-input" placeholder="Barcode-Nummer (z. B. 4008400404127)"
+                            class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <button type="button" onclick="lookupBarcode(document.getElementById('barcode-input').value)"
+                            class="px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm transition">
+                            Suchen
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                        <span>Test-Codes:</span>
+                        <button type="button" onclick="lookupBarcode('3017620422003')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Nutella</button>
+                        <button type="button" onclick="lookupBarcode('5449000000996')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Cola</button>
+                        <button type="button" onclick="lookupBarcode('4000417025005')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Ritter Sport</button>
+                    </div>
+
+                    <div id="barcode-portion-box" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-amber-900" id="barcode-product-name">Produkt</span>
+                            <span class="text-amber-700" id="barcode-base-info">pro 100g</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-semibold text-slate-700">Menge (g / ml):</label>
+                            <input type="number" id="barcode-grams" value="100" min="1" step="any" oninput="recalculateBarcodeMacros()"
+                                class="w-24 rounded-xl border border-amber-300 bg-white px-2.5 py-1.5 text-sm font-bold text-slate-800">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div id="food-loading" class="hidden py-4 flex flex-col items-center justify-center gap-2 text-mint-600">
+                    <div class="w-8 h-8 border-4 border-mint-200 border-t-mint-600 rounded-full animate-spin"></div>
+                    <span id="food-loading-text" class="text-xs font-semibold">KI analysiert Nährwerte...</span>
+                </div>
+
+                <!-- Editable Nutrition Form -->
+                <div class="border-t border-slate-100 pt-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Nährwerte prüfen & speichern</span>
+                        <select id="food-category" class="text-xs font-semibold bg-mint-50 text-mint-700 border border-mint-200 rounded-xl px-2.5 py-1.5 focus:outline-none">
+                            <option value="Frühstück">☀️ Frühstück</option>
+                            <option value="Mittagessen">🥗 Mittagessen</option>
+                            <option value="Abendessen">🍽️ Abendessen</option>
+                            <option value="Snacks">🍎 Snacks</option>
+                        </select>
+                    </div>
+
+                    <form id="food-form" onsubmit="saveFoodEntry(event)" class="space-y-3">
+                        <input type="hidden" id="edit-food-id" value="">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Bezeichnung</label>
+                            <input type="text" id="food-name" required placeholder="z. B. Haferflocken mit Beeren"
+                                class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-mint-500">
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <div class="bg-mint-50/70 p-2.5 rounded-2xl border border-mint-200/70">
+                                <label class="block text-[11px] font-bold text-mint-700 mb-1">Kalorien (kcal)</label>
+                                <input type="number" id="food-calories" required min="0" step="any" placeholder="0"
+                                    class="w-full bg-white rounded-xl border border-mint-200 px-2.5 py-1.5 text-sm font-bold text-slate-800 focus:outline-none">
+                            </div>
+                            <div class="bg-blue-50/60 p-2.5 rounded-2xl border border-blue-100">
+                                <label class="block text-[11px] font-bold text-blue-700 mb-1">Protein (g)</label>
+                                <input type="number" id="food-protein" required min="0" step="any" placeholder="0"
+                                    class="w-full bg-white rounded-xl border border-blue-200 px-2.5 py-1.5 text-sm font-bold text-slate-800 focus:outline-none">
+                            </div>
+                            <div class="bg-amber-50/60 p-2.5 rounded-2xl border border-amber-100">
+                                <label class="block text-[11px] font-bold text-amber-700 mb-1">Kohlenh. (g)</label>
+                                <input type="number" id="food-carbs" required min="0" step="any" placeholder="0"
+                                    class="w-full bg-white rounded-xl border border-amber-200 px-2.5 py-1.5 text-sm font-bold text-slate-800 focus:outline-none">
+                            </div>
+                            <div class="bg-rose-50/60 p-2.5 rounded-2xl border border-rose-100">
+                                <label class="block text-[11px] font-bold text-rose-700 mb-1">Fett (g)</label>
+                                <input type="number" id="food-fat" required min="0" step="any" placeholder="0"
+                                    class="w-full bg-white rounded-xl border border-rose-200 px-2.5 py-1.5 text-sm font-bold text-slate-800 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-2xl bg-mint-600 hover:bg-mint-700 text-white font-bold text-sm shadow-lg shadow-mint-500/20 transition flex items-center justify-center gap-2 mt-2">
+                            <i data-lucide="check" class="w-4 h-4"></i> Ins Tagebuch speichern
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: ACTIVITY & SPORTS TRACKING                                   -->
+    <!-- ===================================================================== -->
+    <div id="activity-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-coral-50/40">
+                <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                    <i data-lucide="flame" class="w-5 h-5 text-coral-500"></i> Bewegung & Sport
+                </h3>
+                <button onclick="closeActivityModal()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4">
+                <div class="bg-coral-50/60 border border-coral-100 rounded-2xl p-3 space-y-2">
+                    <label class="block text-xs font-semibold text-coral-800">Schnell-Eingabe per KI</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="ai-activity-text" placeholder="z. B. 45 Min zügiges Joggen"
+                            class="flex-1 rounded-xl border border-coral-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-coral-400">
+                        <button type="button" onclick="analyzeActivityText()" id="btn-analyze-activity"
+                            class="px-3.5 py-2 rounded-xl bg-coral-500 hover:bg-coral-600 text-white font-semibold text-xs flex items-center gap-1 transition">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Berechnen
+                        </button>
+                    </div>
+                </div>
+
+                <form id="activity-form" onsubmit="saveActivityEntry(event)" class="space-y-3">
+                    <input type="hidden" id="edit-activity-id" value="">
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Sportart wählen</label>
+                        <select id="activity-preset" onchange="calculatePresetActivity()"
+                            class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-coral-400">
+                            <option value="8.5" data-name="Laufen / Joggen">🏃 Laufen / Joggen (ca. 8.5 kcal/Min)</option>
+                            <option value="7.0" data-name="Radfahren">🚴 Radfahren (ca. 7.0 kcal/Min)</option>
+                            <option value="6.0" data-name="Krafttraining">🏋️ Krafttraining (ca. 6.0 kcal/Min)</option>
+                            <option value="4.2" data-name="Spazierengehen">🚶 Spazierengehen (ca. 4.2 kcal/Min)</option>
+                            <option value="8.0" data-name="Schwimmen">🏊 Schwimmen (ca. 8.0 kcal/Min)</option>
+                            <option value="9.5" data-name="HIIT / Intervalltraining">⚡ HIIT / Intervalltraining (ca. 9.5 kcal/Min)</option>
+                            <option value="3.5" data-name="Yoga / Pilates">🧘 Yoga / Pilates (ca. 3.5 kcal/Min)</option>
+                            <option value="7.5" data-name="Fußball / Teamsport">⚽ Fußball / Teamsport (ca. 7.5 kcal/Min)</option>
+                            <option value="custom" data-name="">✏️ Eigene Aktivität</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Bezeichnung</label>
+                        <input type="text" id="activity-name" required value="Laufen / Joggen"
+                            class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-coral-400">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Dauer (Minuten)</label>
+                            <input type="number" id="activity-duration" required min="1" step="any" value="30" oninput="calculatePresetActivity()"
+                                class="w-full rounded-2xl border border-slate-200 px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-coral-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-coral-600 mb-1">Verbrannt (kcal)</label>
+                            <input type="number" id="activity-calories" required min="1" step="any" value="255"
+                                class="w-full rounded-2xl border border-coral-200 bg-coral-50/50 px-3.5 py-2.5 text-sm font-bold text-coral-700 focus:outline-none focus:ring-2 focus:ring-coral-400">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white font-bold text-sm shadow-lg shadow-coral-500/20 transition flex items-center justify-center gap-2 mt-2">
+                        <i data-lucide="check" class="w-4 h-4"></i> Aktivität speichern
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: SETTINGS (GOALS, API-KEY, SHORTCUTS & JSON BACKUP)           -->
+    <!-- ===================================================================== -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-mint-100 flex items-center justify-between bg-mint-50/60">
+                <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                    <i data-lucide="sliders-horizontal" class="w-5 h-5 text-mint-600"></i> Ziele & Einstellungen
+                </h3>
+                <button onclick="closeSettingsModal()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5">
+                <form id="settings-form" onsubmit="saveSettings(event)" class="space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold text-slate-700">Tägliches Kalorienziel (kcal)</label>
+                            <button type="button" onclick="autoAdjustMacrosFromCalories()" class="text-[11px] font-semibold text-mint-700 hover:underline">
+                                Makros automatisch anpassen
+                            </button>
+                        </div>
+                        <input type="number" id="setting-calories" required min="500" max="15000" step="any"
+                            class="w-full rounded-2xl border border-mint-200 bg-mint-50/40 px-4 py-3 text-base font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-mint-500">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-blue-700 mb-1">Protein (g)</label>
+                            <input type="number" id="setting-protein" required min="0" max="1000" step="any"
+                                class="w-full rounded-2xl border border-blue-200 bg-blue-50/40 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-amber-700 mb-1">Kohlenh. (g)</label>
+                            <input type="number" id="setting-carbs" required min="0" max="2000" step="any"
+                                class="w-full rounded-2xl border border-amber-200 bg-amber-50/40 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-rose-700 mb-1">Fett (g)</label>
+                            <input type="number" id="setting-fat" required min="0" max="1000" step="any"
+                                class="w-full rounded-2xl border border-rose-200 bg-rose-50/40 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none">
+                        </div>
+                    </div>
+
                     <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 flex items-start gap-2">
                         <i data-lucide="info" class="w-4 h-4 text-mint-600 shrink-0 mt-0.5"></i>
                         <span>Dein tägliches Kalorienziel bleibt fest – verbrannte Sportkalorien werden separat protokolliert und nicht zum Budget addiert.</span>
                     </div>
 
-                    <!-- Eigener Gemini API-Key für eigenständige iPhone / GitHub Pages Nutzung -->
+                    <!-- Eigener Gemini API-Key für iPhone / GitHub Pages -->
                     <div class="border-t border-slate-100 pt-4 space-y-2">
                         <div class="flex items-center justify-between">
                             <label class="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -106,8 +729,99 @@
                     </div>
                 </div>
 
-                <!-- Storage Diagnostics & Backup Section -->
-<!-- ... existing code ... -->
+                <!-- Storage Diagnostics & Local Backup -->
+                <div class="border-t border-slate-100 pt-4 space-y-2.5">
+                    <div id="storage-warning-box" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
+                        Dein Browser schränkt lokalen Speicher aktuell ein (z. B. Privater Modus). Bitte sichere deine Daten regelmäßig per JSON-Export.
+                    </div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Lokale Datensicherung (JSON)</h4>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="exportDataJSON()" class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-4 h-4"></i> Backup exportieren
+                        </button>
+                        <label class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition">
+                            <i data-lucide="upload" class="w-4 h-4"></i> Backup laden
+                            <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: AI NUTRITION COACH CHAT DIALOG                               -->
+    <!-- ===================================================================== -->
+    <div id="coach-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl h-[88vh] sm:h-[620px] flex flex-col overflow-hidden">
+            <!-- Coach Header -->
+            <div class="px-5 py-4 border-b border-mint-100 flex items-center justify-between bg-gradient-to-r from-mint-50 to-sun-50">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-mint-500 to-mint-700 text-sun-400 flex items-center justify-center shadow-md shadow-mint-500/20">
+                        <i data-lucide="bot" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base text-slate-800 leading-tight">NutriFlow KI-Coach</h3>
+                        <p id="coach-context-badge" class="text-[11px] font-semibold text-mint-700">Kennt deine verbleibenden Makros</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="resetCoachChat()" class="p-2 rounded-xl hover:bg-white/80 text-slate-500 hover:text-mint-700 transition" title="Chat leeren">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="closeCoachModal()" class="p-2 rounded-xl hover:bg-white/80 text-slate-500 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages Feed -->
+            <div id="coach-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50/60">
+                <!-- Dynamic messages -->
+            </div>
+
+            <!-- Quick Prompt Chips -->
+            <div class="px-4 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto">
+                <button type="button" onclick="sendCoachQuickPrompt('Ich möchte heute das gleiche Frühstück wie gestern essen. Bitte schlag es mir zum Eintragen vor.')"
+                    class="shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-sun-50 hover:bg-sun-100 text-mint-700 border border-sun-200 transition">
+                    ☀️ Frühstück wie gestern
+                </button>
+                <button type="button" onclick="sendCoachQuickPrompt('Was kann ich heute noch essen, um meine restlichen Kalorien und mein Protein-Ziel gut zu treffen?')"
+                    class="shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-mint-50 hover:bg-mint-100 text-mint-700 border border-mint-200 transition">
+                    🎯 Passend zu Rest-Makros
+                </button>
+                <button type="button" onclick="sendCoachQuickPrompt('Gib mir 2 schnelle, proteinreiche Ideen für ein Abendessen unter 600 kcal.')"
+                    class="shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-mint-50 hover:bg-mint-100 text-mint-700 border border-mint-200 transition">
+                    💪 Protein-Abendessen
+                </button>
+                <button type="button" onclick="sendCoachQuickPrompt('Ich habe Lust auf etwas Süßes, aber wenig Kalorien übrig. Hast du einen Tipp?')"
+                    class="shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/60 transition">
+                    🍫 Gesunder Snack
+                </button>
+            </div>
+
+            <!-- Chat Input Form -->
+            <form onsubmit="handleCoachSubmit(event)" class="p-3.5 bg-white border-t border-slate-100 flex items-center gap-2">
+                <input type="text" id="coach-input" placeholder="Frag nach Mahlzeiten, Rezepten oder Tipps..."
+                    class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500 focus:bg-white transition">
+                <button type="submit" id="btn-coach-send"
+                    class="p-3 rounded-2xl bg-mint-600 hover:bg-mint-700 text-sun-400 shadow-md shadow-mint-500/20 transition shrink-0">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. MULTI-LAYER PERSISTENCE & STATE MANAGEMENT
+        // =========================================================================
+        const STORAGE_KEY = 'nutriflow_app_data_v1';
+        const IDB_NAME = 'NutriFlowDB';
+        const IDB_STORE = 'state';
+        const apiKey = ""; // Canvas runtime injects key automatically if run inside Gemini
+
         const DEFAULT_SETTINGS = {
             calories: 2100,
             protein: 140,
@@ -123,11 +837,40 @@
             lastUpdated: 0
         };
 
+        let currentDate = getTodayISO();
+        let currentPhotoBase64 = null;
+        let currentPhotoMime = 'image/jpeg';
+        let html5QrCode = null;
+        let isScannerRunning = false;
+        let barcodeBaseNutrition = null;
+        let recognition = null;
+        let isRecording = false;
+        let hasInitialized = false;
+        let storageAvailable = true;
+        let saveBadgeTimer = null;
+
         function getActiveApiKey() {
             const userKey = (appState.settings?.customApiKey || '').trim();
             return userKey || apiKey;
         }
-// ... existing code ...
+
+        function parseSafeNumber(val, fallback = 0) {
+            if (typeof val === 'number' && !isNaN(val)) return val;
+            if (typeof val === 'string') {
+                const normalized = val.replace(',', '.').trim();
+                const parsed = Number(normalized);
+                if (!isNaN(parsed) && normalized !== '') return parsed;
+            }
+            return fallback;
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset();
+            const local = new Date(now.getTime() - (offset * 60 * 1000));
+            return local.toISOString().split('T')[0];
+        }
+
         function sanitizeState(candidate) {
             if (!candidate || typeof candidate !== 'object') return null;
             return {
@@ -143,7 +886,257 @@
                 lastUpdated: parseSafeNumber(candidate.lastUpdated, 1)
             };
         }
-// ... existing code ...
+
+        function openIDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveToIDB(stateObj) {
+            try {
+                const db = await openIDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(stateObj, STORAGE_KEY);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                });
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function loadFromIDB() {
+            try {
+                const db = await openIDB();
+                return new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function readSyncStorage() {
+            const candidates = [];
+            try {
+                const rawLS = localStorage.getItem(STORAGE_KEY);
+                if (rawLS) candidates.push(sanitizeState(JSON.parse(rawLS)));
+            } catch (e) {
+                storageAvailable = false;
+            }
+
+            try {
+                const rawSS = sessionStorage.getItem(STORAGE_KEY);
+                if (rawSS) candidates.push(sanitizeState(JSON.parse(rawSS)));
+            } catch (e) {}
+
+            try {
+                if (window.name && window.name.startsWith('NUTRIFLOW:')) {
+                    const parsedWN = JSON.parse(window.name.slice('NUTRIFLOW:'.length));
+                    candidates.push(sanitizeState(parsedWN));
+                }
+            } catch (e) {}
+
+            const valid = candidates.filter(Boolean);
+            if (valid.length === 0) return null;
+            valid.sort((a, b) => (b.lastUpdated || 0) - (a.lastUpdated || 0));
+            return valid[0];
+        }
+
+        function loadState() {
+            const syncBest = readSyncStorage();
+            if (syncBest && syncBest.lastUpdated >= appState.lastUpdated) {
+                appState = syncBest;
+            }
+            renderAll();
+
+            // Async check IndexedDB (only apply if newer than current in-memory state)
+            loadFromIDB().then(idbRaw => {
+                const idbState = sanitizeState(idbRaw);
+                if (idbState && idbState.lastUpdated > appState.lastUpdated) {
+                    appState = idbState;
+                    renderAll();
+                }
+            });
+        }
+
+        function showSaveBadge() {
+            const badge = document.getElementById('save-status-badge');
+            if (!badge) return;
+            badge.classList.remove('hidden');
+            badge.style.opacity = '1';
+            clearTimeout(saveBadgeTimer);
+            saveBadgeTimer = setTimeout(() => {
+                badge.style.opacity = '0';
+                setTimeout(() => badge.classList.add('hidden'), 250);
+            }, 1800);
+        }
+
+        function updateStorageWarningUI() {
+            const box = document.getElementById('storage-warning-box');
+            if (!box) return;
+            if (!storageAvailable) box.classList.remove('hidden');
+            else box.classList.add('hidden');
+        }
+
+        function saveState() {
+            appState.lastUpdated = Date.now();
+            const serialized = JSON.stringify(appState);
+            let savedAnywhere = false;
+
+            try {
+                localStorage.setItem(STORAGE_KEY, serialized);
+                savedAnywhere = true;
+                storageAvailable = true;
+            } catch (e) {
+                storageAvailable = false;
+            }
+
+            try {
+                sessionStorage.setItem(STORAGE_KEY, serialized);
+                savedAnywhere = true;
+            } catch (e) {}
+
+            try {
+                window.name = 'NUTRIFLOW:' + serialized;
+                savedAnywhere = true;
+            } catch (e) {}
+
+            saveToIDB(appState);
+            updateStorageWarningUI();
+
+            if (savedAnywhere) {
+                showSaveBadge();
+            } else {
+                showToast("Speicher eingeschränkt – bitte JSON-Backup exportieren.", "error");
+            }
+        }
+
+        function ensureDayData(dateStr) {
+            if (!appState.days[dateStr]) {
+                appState.days[dateStr] = { meals: [], activities: [] };
+            }
+            if (!Array.isArray(appState.days[dateStr].meals)) appState.days[dateStr].meals = [];
+            if (!Array.isArray(appState.days[dateStr].activities)) appState.days[dateStr].activities = [];
+            return appState.days[dateStr];
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // =========================================================================
+        // 2. DATE NAVIGATION
+        // =========================================================================
+        function formatDateLabel(dateStr) {
+            const today = getTodayISO();
+            if (dateStr === today) return "Heute";
+
+            const dToday = new Date(today + "T00:00:00");
+            const dTarget = new Date(dateStr + "T00:00:00");
+            const diffDays = Math.round((dTarget - dToday) / (1000 * 60 * 60 * 24));
+
+            if (diffDays === -1) return "Gestern";
+            if (diffDays === 1) return "Morgen";
+
+            return dTarget.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: 'short' });
+        }
+
+        function changeDate(delta) {
+            const d = new Date(currentDate + "T00:00:00");
+            d.setDate(d.getDate() + delta);
+            const offset = d.getTimezoneOffset();
+            const local = new Date(d.getTime() - (offset * 60 * 1000));
+            currentDate = local.toISOString().split('T')[0];
+            renderAll();
+        }
+
+        function selectDate(val) {
+            if (!val) return;
+            currentDate = val;
+            renderAll();
+        }
+
+        // =========================================================================
+        // 3. UI RENDERING (DASHBOARD, RING, MACROS, FAVORITES, LISTS)
+        // =========================================================================
+        function renderAll() {
+            document.getElementById('date-label').textContent = formatDateLabel(currentDate);
+            document.getElementById('date-picker').value = currentDate;
+
+            const day = ensureDayData(currentDate);
+            const settings = appState.settings;
+
+            let totalEaten = 0;
+            let totalProtein = 0;
+            let totalCarbs = 0;
+            let totalFat = 0;
+
+            day.meals.forEach(m => {
+                totalEaten += parseSafeNumber(m.calories);
+                totalProtein += parseSafeNumber(m.protein);
+                totalCarbs += parseSafeNumber(m.carbs);
+                totalFat += parseSafeNumber(m.fat);
+            });
+
+            let totalBurned = 0;
+            let totalMinutes = 0;
+            day.activities.forEach(a => {
+                totalBurned += parseSafeNumber(a.calories);
+                totalMinutes += parseSafeNumber(a.duration);
+            });
+
+            const fixedGoal = parseSafeNumber(settings.calories, 2100);
+            const remaining = Math.round(fixedGoal - totalEaten);
+
+            document.getElementById('stat-goal').textContent = Math.round(fixedGoal);
+            document.getElementById('stat-eaten').textContent = Math.round(totalEaten);
+            document.getElementById('stat-burned').textContent = Math.round(totalBurned);
+            document.getElementById('hero-activity-minutes').textContent = `${Math.round(totalMinutes)} Min. aktiv`;
+            document.getElementById('ring-goal-value').textContent = Math.round(fixedGoal);
+
+            document.getElementById('meals-header-summary').textContent =
+                `${Math.round(totalEaten)} kcal • ${Math.round(totalProtein)}g P • ${Math.round(totalCarbs)}g KH • ${Math.round(totalFat)}g F`;
+
+            const ringEl = document.getElementById('calorie-ring');
+            const circumference = 2 * Math.PI * 84;
+            const ratio = Math.min(Math.max(totalEaten / Math.max(fixedGoal, 1), 0), 1);
+            const offset = circumference - ratio * circumference;
+            ringEl.style.strokeDashoffset = offset;
+
+            const statusLabel = document.getElementById('ring-status-label');
+            const remainingVal = document.getElementById('ring-remaining-value');
+
+            if (remaining >= 0) {
+                statusLabel.textContent = 'Verbleibend';
+                statusLabel.className = 'text-xs font-semibold uppercase tracking-wider text-slate-400';
+                remainingVal.textContent = remaining;
+                remainingVal.className = 'text-3xl font-extrabold text-slate-900 tracking-tight my-0.5';
+                ringEl.style.stroke = '#469110';
+            } else {
+                statusLabel.textContent = 'Über Ziel';
+                statusLabel.className = 'text-xs font-semibold uppercase tracking-wider text-rose-500';
+                remainingVal.textContent = `+${Math.abs(remaining)}`;
+                remainingVal.className = 'text-3xl font-extrabold text-rose-600 tracking-tight my-0.5';
+                ringEl.style.stroke = '#f43f5e';
+            }
+
             updateMacroUI('protein', totalProtein, settings.protein);
             updateMacroUI('carbs', totalCarbs, settings.carbs);
             updateMacroUI('fat', totalFat, settings.fat);
@@ -154,7 +1147,15 @@
 
             refreshIcons();
         }
-// ... existing code ...
+
+        function updateMacroUI(key, current, goal) {
+            const safeGoal = Math.max(parseSafeNumber(goal, 1), 1);
+            const pct = Math.min((current / safeGoal) * 100, 100);
+            document.getElementById(`macro-${key}-val`).textContent = Math.round(current);
+            document.getElementById(`macro-${key}-goal`).textContent = Math.round(safeGoal);
+            document.getElementById(`macro-${key}-bar`).style.width = `${pct}%`;
+        }
+
         function renderMealsList(meals) {
             const container = document.getElementById('meals-container');
             const yesterdayMeals = getYesterdayMeals();
@@ -171,7 +1172,7 @@
                 const hasYesterdayInCat = yesterdayMeals.some(m => m.category === cat.id);
 
                 return `
-                    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-slate-100">
+                    <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-mint-100/80">
                         <div class="flex items-center justify-between mb-3 gap-2">
                             <div class="flex items-center gap-2.5">
                                 <div class="w-8 h-8 rounded-xl ${cat.bg} ${cat.color} flex items-center justify-center">
@@ -188,7 +1189,7 @@
                                         <i data-lucide="copy" class="w-3 h-3"></i> Wie gestern
                                     </button>
                                 ` : ''}
-                                <button onclick="openFoodModal('text', '${cat.id}')" class="p-1.5 rounded-xl bg-slate-50 hover:bg-mint-50 text-slate-500 hover:text-mint-600 transition" title="${cat.id} hinzufügen">
+                                <button onclick="openFoodModal('text', '${cat.id}')" class="p-1.5 rounded-xl bg-mint-50 hover:bg-mint-100 text-mint-700 transition" title="${cat.id} hinzufügen">
                                     <i data-lucide="plus" class="w-4 h-4"></i>
                                 </button>
                             </div>
@@ -230,6 +1231,32 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function renderActivitiesList(activities, totalMinutes, totalBurned) {
+            document.getElementById('activity-summary-sub').textContent =
+                `${Math.round(totalMinutes)} Min. • ${Math.round(totalBurned)} kcal verbrannt`;
+            const list = document.getElementById('activities-list');
+
+            if (activities.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 py-3 italic text-center">Heute noch keine Bewegung erfasst.</p>`;
+                return;
+            }
+
+            list.innerHTML = `<div class="divide-y divide-slate-100">` + activities.map(a => `
+                <div class="py-3 first:pt-1 last:pb-0 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="font-semibold text-sm text-slate-800 truncate">${escapeHTML(a.name)}</div>
+                        <div class="text-xs text-slate-400 font-medium mt-0.5">${Math.round(a.duration)} Minuten</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-bold text-sm text-coral-600 bg-coral-50 border border-coral-100 px-2.5 py-1 rounded-xl">${Math.round(a.calories)} kcal</span>
+                        <button onclick="deleteActivityEntry('${a.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Löschen">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('') + `</div>`;
         }
 
         // =========================================================================
@@ -377,19 +1404,774 @@
                 </div>
             `).join('');
         }
-// ... existing code ...
+
         // =========================================================================
-        // 5. GEMINI AI INTEGRATION
+        // 4. MODAL MANAGEMENT & TABS
+        // =========================================================================
+        function getDefaultCategoryByTime() {
+            const hour = new Date().getHours();
+            if (hour < 11) return 'Frühstück';
+            if (hour < 15) return 'Mittagessen';
+            if (hour < 21) return 'Abendessen';
+            return 'Snacks';
+        }
+
+        function openFoodModal(tab = 'text', presetCategory = null) {
+            document.getElementById('food-modal').classList.remove('hidden');
+            document.getElementById('food-modal-title').textContent = 'Mahlzeit erfassen';
+            document.getElementById('edit-food-id').value = '';
+            document.getElementById('food-form').reset();
+            document.getElementById('food-category').value = presetCategory || getDefaultCategoryByTime();
+
+            document.getElementById('ai-food-text').value = '';
+            document.getElementById('voice-transcript-box').classList.add('hidden');
+            document.getElementById('barcode-portion-box').classList.add('hidden');
+            currentPhotoBase64 = null;
+            document.getElementById('photo-preview').classList.add('hidden');
+            document.getElementById('photo-placeholder').classList.remove('hidden');
+            document.getElementById('btn-analyze-photo').classList.add('hidden');
+
+            switchFoodTab(tab);
+            refreshIcons();
+        }
+
+        function closeFoodModal() {
+            stopBarcodeScanner();
+            stopVoiceRecording();
+            document.getElementById('food-modal').classList.add('hidden');
+        }
+
+        function switchFoodTab(tabName) {
+            if (tabName !== 'barcode') stopBarcodeScanner();
+            if (tabName !== 'voice') stopVoiceRecording();
+
+            document.querySelectorAll('.food-tab-panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.food-tab-btn').forEach(b => {
+                b.classList.remove('bg-white', 'text-mint-700', 'shadow-sm');
+                b.classList.add('text-slate-500', 'hover:text-slate-800');
+            });
+
+            document.getElementById(`tab-panel-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.remove('text-slate-500', 'hover:text-slate-800');
+            activeBtn.classList.add('bg-white', 'text-mint-700', 'shadow-sm');
+        }
+
+        function setFoodLoading(isLoading, text = 'KI analysiert Nährwerte...') {
+            const loader = document.getElementById('food-loading');
+            document.getElementById('food-loading-text').textContent = text;
+            if (isLoading) loader.classList.remove('hidden');
+            else loader.classList.add('hidden');
+        }
+
+        function populateFoodForm(data) {
+            if (data.name) document.getElementById('food-name').value = data.name;
+            if (data.calories !== undefined) document.getElementById('food-calories').value = Math.round(parseSafeNumber(data.calories));
+            if (data.protein !== undefined) document.getElementById('food-protein').value = parseSafeNumber(data.protein).toFixed(1);
+            if (data.carbs !== undefined) document.getElementById('food-carbs').value = parseSafeNumber(data.carbs).toFixed(1);
+            if (data.fat !== undefined) document.getElementById('food-fat').value = parseSafeNumber(data.fat).toFixed(1);
+            if (data.category && ['Frühstück', 'Mittagessen', 'Abendessen', 'Snacks'].includes(data.category)) {
+                document.getElementById('food-category').value = data.category;
+            }
+        }
+
+        // =========================================================================
+        // 5. GEMINI AI INTEGRATION (TEXT, VOICE, PHOTO, SPORT)
         // =========================================================================
         async function callGeminiAPI(parts, systemPrompt) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(getActiveApiKey())}`;
+            const activeKey = getActiveApiKey();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeKey)}`;
 
             const payload = {
-<!-- ... existing code ... -->
+                contents: [{ role: "user", parts }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    temperature: 0.2
+                }
+            };
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error("Leere KI-Antwort");
+                    return JSON.parse(text);
+                } catch (err) {
+                    if (attempt === 2) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function analyzeFoodText(overrideText = null) {
+            const query = overrideText || document.getElementById('ai-food-text').value.trim();
+            if (!query) {
+                showToast("Bitte beschreibe zuerst deine Mahlzeit.", "error");
+                return;
+            }
+
+            setFoodLoading(true, "KI berechnet Kalorien & Makros...");
+            const systemPrompt = `Du bist ein präziser Ernährungs-Experte. Analysiere die beschriebene Mahlzeit und gib die geschätzten Gesamtnährwerte als JSON zurück.
+            Schema: { "name": "Kurzer deutscher Titel der Mahlzeit", "calories": Zahl, "protein": Zahl, "carbs": Zahl, "fat": Zahl }`;
+
             try {
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(getActiveApiKey())}`;
+                const data = await callGeminiAPI([{ text: query }], systemPrompt);
+                populateFoodForm(data);
+                showToast("Nährwerte erfolgreich berechnet!", "success");
+            } catch (e) {
+                console.error(e);
+                showToast("KI nicht erreichbar – bitte API-Key in den Einstellungen prüfen oder Werte manuell eintragen.", "error");
+            } finally {
+                setFoodLoading(false);
+            }
+        }
+
+        function handlePhotoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            currentPhotoMime = file.type || 'image/jpeg';
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                currentPhotoBase64 = dataUrl.split(',')[1];
+                const preview = document.getElementById('photo-preview');
+                preview.src = dataUrl;
+                preview.classList.remove('hidden');
+                document.getElementById('photo-placeholder').classList.add('hidden');
+                document.getElementById('btn-analyze-photo').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function analyzeFoodPhoto() {
+            if (!currentPhotoBase64) {
+                showToast("Bitte wähle zuerst ein Foto aus.", "error");
+                return;
+            }
+
+            setFoodLoading(true, "KI erkennt Lebensmittel auf dem Foto...");
+            const systemPrompt = `Du bist ein Ernährungs-Experte mit Bilderkennung. Identifiziere das Essen auf dem Bild, schätze eine realistische Portionsgröße und gib die Nährwerte als JSON zurück.
+            Schema: { "name": "Erkanntes Gericht auf Deutsch", "calories": Zahl, "protein": Zahl, "carbs": Zahl, "fat": Zahl }`;
+
+            try {
+                const data = await callGeminiAPI([
+                    { text: "Analysiere diese Mahlzeit und schätze Kalorien, Protein, Kohlenhydrate und Fett." },
+                    { inlineData: { mimeType: currentPhotoMime, data: currentPhotoBase64 } }
+                ], systemPrompt);
+
+                populateFoodForm(data);
+                showToast("Foto ausgewertet! Bitte Werte kurz prüfen.", "success");
+            } catch (e) {
+                console.error(e);
+                showToast("Foto-Analyse fehlgeschlagen – API-Key in Einstellungen prüfen.", "error");
+            } finally {
+                setFoodLoading(false);
+            }
+        }
+
+        // =========================================================================
+        // 6. AI NUTRITION COACH CHAT DIALOG
+        // =========================================================================
+        let coachChatHistory = [];
+
+        function getDailyNutritionContext() {
+            const day = ensureDayData(currentDate);
+            const s = appState.settings;
+            const eaten = day.meals.reduce((acc, m) => ({
+                calories: acc.calories + parseSafeNumber(m.calories),
+                protein: acc.protein + parseSafeNumber(m.protein),
+                carbs: acc.carbs + parseSafeNumber(m.carbs),
+                fat: acc.fat + parseSafeNumber(m.fat),
+            }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
+
+            const recentDaysSummary = [];
+            for (let offsetDays = 1; offsetDays <= 3; offsetDays++) {
+                const d = new Date(currentDate + "T00:00:00");
+                d.setDate(d.getDate() - offsetDays);
+                const tzOffset = d.getTimezoneOffset();
+                const iso = new Date(d.getTime() - (tzOffset * 60 * 1000)).toISOString().split('T')[0];
+                const pastDay = appState.days[iso];
+                const label = offsetDays === 1 ? `Gestern (${iso})` : offsetDays === 2 ? `Vorgestern (${iso})` : `Vor 3 Tagen (${iso})`;
+
+                if (pastDay && Array.isArray(pastDay.meals) && pastDay.meals.length > 0) {
+                    const listStr = pastDay.meals
+                        .map(m => `[${m.category}] ${m.name}: ${Math.round(m.calories)} kcal, ${Math.round(m.protein)}g P, ${Math.round(m.carbs)}g KH, ${Math.round(m.fat)}g F`)
+                        .join('; ');
+                    recentDaysSummary.push(`- ${label}: ${listStr}`);
+                } else {
+                    recentDaysSummary.push(`- ${label}: keine Einträge`);
+                }
+            }
+
+            return {
+                goalCalories: s.calories,
+                goalProtein: s.protein,
+                goalCarbs: s.carbs,
+                goalFat: s.fat,
+                eatenCalories: Math.round(eaten.calories),
+                eatenProtein: Math.round(eaten.protein),
+                eatenCarbs: Math.round(eaten.carbs),
+                eatenFat: Math.round(eaten.fat),
+                remCalories: Math.round(s.calories - eaten.calories),
+                remProtein: Math.round(s.protein - eaten.protein),
+                remCarbs: Math.round(s.carbs - eaten.carbs),
+                remFat: Math.round(s.fat - eaten.fat),
+                mealsToday: day.meals.map(m => `[${m.category}] ${m.name} (${Math.round(m.calories)} kcal, ${Math.round(m.protein)}g P)`).join(', ') || 'noch nichts',
+                recentHistory: recentDaysSummary.join('\n')
+            };
+        }
+
+        function openCoachModal() {
+            document.getElementById('coach-modal').classList.remove('hidden');
+            const ctx = getDailyNutritionContext();
+            document.getElementById('coach-context-badge').textContent =
+                `Noch offen: ${ctx.remCalories} kcal • ${ctx.remProtein}g Protein`;
+
+            if (coachChatHistory.length === 0) {
+                coachChatHistory.push({
+                    role: 'model',
+                    text: `Hallo! Du hast heute noch **${ctx.remCalories} kcal** und **${ctx.remProtein}g Protein** offen. Worauf hast du Appetit oder welche Zutaten hast du zu Hause? Ich mache dir gerne passende Vorschläge!`,
+                    suggestions: []
+                });
+            }
+            renderCoachMessages();
+            refreshIcons();
+        }
+
+        function closeCoachModal() {
+            document.getElementById('coach-modal').classList.add('hidden');
+        }
+
+        function resetCoachChat() {
+            coachChatHistory = [];
+            openCoachModal();
+        }
+
+        function sendCoachQuickPrompt(text) {
+            document.getElementById('coach-input').value = text;
+            handleCoachSubmit(new Event('submit'));
+        }
+
+        function renderCoachMessages() {
+            const container = document.getElementById('coach-messages');
+            container.innerHTML = coachChatHistory.map((msg) => {
+                if (msg.role === 'user') {
+                    return `
+                        <div class="flex justify-end">
+                            <div class="bg-mint-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[82%] text-sm shadow-sm">
+                                ${escapeHTML(msg.text)}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const formattedText = escapeHTML(msg.text)
+                    .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+                    .replace(/\n/g, '<br>');
+
+                const suggestionsHTML = (msg.suggestions && msg.suggestions.length > 0) ? `
+                    <div class="mt-3 space-y-2 pt-2.5 border-t border-slate-100">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Vorschläge direkt übernehmen:</div>
+                        ${msg.suggestions.map((sug) => {
+                            const encoded = encodeURIComponent(JSON.stringify(sug));
+                            return `
+                                <div class="bg-mint-50/70 border border-mint-200/80 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-xs text-slate-800 truncate">${escapeHTML(sug.name)}</div>
+                                        <div class="text-[11px] text-slate-500">
+                                            <span class="font-semibold text-mint-700">${Math.round(sug.calories)} kcal</span> • ${Math.round(sug.protein)}g P • ${Math.round(sug.carbs)}g KH • ${Math.round(sug.fat)}g F
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="addSuggestedMealToDiary('${encoded}')"
+                                        class="shrink-0 px-2.5 py-1.5 rounded-lg bg-mint-600 hover:bg-mint-700 text-sun-400 font-bold text-[11px] flex items-center gap-1 transition shadow-sm">
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Eintragen
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-7 h-7 rounded-xl bg-mint-100 text-mint-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="bot" class="w-4 h-4"></i>
+                        </div>
+                        <div class="bg-white border border-slate-200/70 text-slate-700 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[86%] text-sm shadow-sm leading-relaxed">
+                            <div>${formattedText}</div>
+                            ${suggestionsHTML}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            refreshIcons();
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addSuggestedMealToDiary(encodedJson) {
+            try {
+                const sug = JSON.parse(decodeURIComponent(encodedJson));
+                const day = ensureDayData(currentDate);
+                day.meals.push({
+                    id: 'meal_' + Date.now(),
+                    category: sug.category && ['Frühstück', 'Mittagessen', 'Abendessen', 'Snacks'].includes(sug.category)
+                        ? sug.category
+                        : getDefaultCategoryByTime(),
+                    name: sug.name || 'KI-Vorschlag',
+                    calories: parseSafeNumber(sug.calories),
+                    protein: parseSafeNumber(sug.protein),
+                    carbs: parseSafeNumber(sug.carbs),
+                    fat: parseSafeNumber(sug.fat)
+                });
+                saveState();
+                renderAll();
+
+                const ctx = getDailyNutritionContext();
+                document.getElementById('coach-context-badge').textContent =
+                    `Noch offen: ${ctx.remCalories} kcal • ${ctx.remProtein}g Protein`;
+                showToast(`„${sug.name}“ ins Tagebuch übernommen!`, "success");
+            } catch (e) {
+                showToast("Konnte Vorschlag nicht hinzufügen.", "error");
+            }
+        }
+
+        async function handleCoachSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('coach-input');
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            input.value = '';
+            coachChatHistory.push({ role: 'user', text: userText });
+            renderCoachMessages();
+
+            const container = document.getElementById('coach-messages');
+            const typingId = 'coach-typing-' + Date.now();
+            container.insertAdjacentHTML('beforeend', `
+                <div id="${typingId}" class="flex items-center gap-2.5 text-xs text-slate-400 py-1">
+                    <div class="w-7 h-7 rounded-xl bg-mint-100 text-mint-700 flex items-center justify-center">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <span class="bg-white border border-slate-200/70 rounded-2xl px-3.5 py-2 font-medium animate-pulse">NutriFlow Coach überlegt...</span>
+                </div>
+            `);
+            refreshIcons();
+            container.scrollTop = container.scrollHeight;
+
+            const btn = document.getElementById('btn-coach-send');
+            btn.disabled = true;
+
+            const ctx = getDailyNutritionContext();
+            const systemPrompt = `Du bist ein freundlicher, motivierender deutscher Ernährungs-Coach in der App "NutriFlow".
+Aktueller Tagesstand des Nutzers (${currentDate}):
+- Tagesziel: ${ctx.goalCalories} kcal | ${ctx.goalProtein}g Protein | ${ctx.goalCarbs}g KH | ${ctx.goalFat}g Fett
+- Bereits gegessen: ${ctx.eatenCalories} kcal | ${ctx.eatenProtein}g Protein | ${ctx.eatenCarbs}g KH | ${ctx.eatenFat}g Fett
+- Verbleibend heute: ${ctx.remCalories} kcal | ${ctx.remProtein}g Protein | ${ctx.remCarbs}g KH | ${ctx.remFat}g Fett
+- Heutige Mahlzeiten: ${ctx.mealsToday}
+
+Verlauf der letzten Tage (für Rückfragen wie "Frühstück wie gestern", "Mittagessen wie vorgestern" etc.):
+${ctx.recentHistory}
+
+Antworte hilfreich, praxisnah und prägnant auf Deutsch.
+WICHTIG:
+1. Wenn der Nutzer nach einer Mahlzeit von gestern/vorgestern fragt (z. B. "Frühstück wie gestern"), suche die exakten Einträge aus dem Verlauf oben heraus und gib sie einzeln im Array "suggestions" mit ihren genauen Nährwerten und der passenden Kategorie zurück.
+2. Auch wenn du neue Mahlzeiten, Gerichte oder Snacks vorschlägst, fülle das Array "suggestions" mit den exakten Nährwert-Schätzungen.
+Antworte ausschließlich als JSON mit folgendem Schema:
+{
+  "reply": "Deine freundliche Antwort (nutze **Fettdruck** für Highlights)",
+  "suggestions": [
+    { "name": "Name der Mahlzeit", "category": "Frühstück|Mittagessen|Abendessen|Snacks", "calories": 450, "protein": 35, "carbs": 40, "fat": 14 }
+  ]
+}`;
+
+            const apiContents = coachChatHistory.slice(-8).map(m => ({
+                role: m.role === 'user' ? 'user' : 'model',
+                parts: [{ text: m.text }]
+            }));
+
+            try {
+                const activeKey = getActiveApiKey();
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeKey)}`;
                 const payload = {
-<!-- ... existing code ... -->
+                    contents: apiContents,
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        temperature: 0.5
+                    }
+                };
+
+                let resultData = null;
+                let delay = 1000;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try {
+                        const res = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const json = await res.json();
+                        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!rawText) throw new Error("Leere Antwort");
+                        resultData = JSON.parse(rawText);
+                        break;
+                    } catch (err) {
+                        if (attempt === 2) throw err;
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                    }
+                }
+
+                document.getElementById(typingId)?.remove();
+                coachChatHistory.push({
+                    role: 'model',
+                    text: resultData.reply || "Hier sind ein paar Ideen für dich:",
+                    suggestions: Array.isArray(resultData.suggestions) ? resultData.suggestions : []
+                });
+                renderCoachMessages();
+            } catch (err) {
+                document.getElementById(typingId)?.remove();
+                coachChatHistory.push({
+                    role: 'model',
+                    text: "Ich konnte gerade keine Verbindung herstellen. Wenn du NutriFlow über GitHub / dein iPhone nutzt, hinterlege bitte einmalig deinen kostenlosen **Gemini API-Key** in den Einstellungen (oben rechts).",
+                    suggestions: []
+                });
+                renderCoachMessages();
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // =========================================================================
+        // 7. VOICE INPUT
+        // =========================================================================
+        function toggleVoiceRecording() {
+            if (isRecording) {
+                stopVoiceRecording();
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast("Spracherkennung wird von diesem Browser nicht unterstützt.", "error");
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'de-DE';
+            recognition.interimResults = true;
+            recognition.maxAlternatives = 1;
+
+            const btn = document.getElementById('btn-voice-record');
+            const status = document.getElementById('voice-status');
+            const box = document.getElementById('voice-transcript-box');
+
+            recognition.onstart = () => {
+                isRecording = true;
+                btn.classList.remove('bg-blue-500');
+                btn.classList.add('bg-rose-500', 'recording-pulse');
+                status.textContent = "Ich höre zu... Sprich jetzt!";
+                status.className = "text-xs font-bold text-rose-600";
+                box.classList.remove('hidden');
+                box.textContent = "...";
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = Array.from(event.results)
+                    .map(r => r[0].transcript)
+                    .join('');
+                box.textContent = `„${transcript}“`;
+
+                if (event.results[0].isFinal) {
+                    stopVoiceRecording();
+                    document.getElementById('ai-food-text').value = transcript;
+                    analyzeFoodText(transcript);
+                }
+            };
+
+            recognition.onerror = () => {
+                stopVoiceRecording();
+                showToast("Spracherkennung unterbrochen. Bitte erneut versuchen.", "error");
+            };
+
+            recognition.onend = () => {
+                stopVoiceRecording();
+            };
+
+            recognition.start();
+        }
+
+        function stopVoiceRecording() {
+            isRecording = false;
+            if (recognition) {
+                try { recognition.stop(); } catch (e) {}
+            }
+            const btn = document.getElementById('btn-voice-record');
+            const status = document.getElementById('voice-status');
+            if (btn) {
+                btn.classList.remove('bg-rose-500', 'recording-pulse');
+                btn.classList.add('bg-blue-500');
+            }
+            if (status) {
+                status.textContent = "Bereit zur Aufnahme";
+                status.className = "text-xs font-semibold text-slate-500";
+            }
+        }
+
+        // =========================================================================
+        // 8. QR / BARCODE SCANNER & OPENFOODFACTS API
+        // =========================================================================
+        function toggleBarcodeScanner() {
+            if (isScannerRunning) stopBarcodeScanner();
+            else startBarcodeScanner();
+        }
+
+        function startBarcodeScanner() {
+            const wrapper = document.getElementById('qr-reader-wrapper');
+            const btn = document.getElementById('btn-toggle-scanner');
+            wrapper.classList.remove('hidden');
+
+            html5QrCode = new Html5Qrcode("qr-reader");
+            const config = { fps: 10, qrbox: { width: 240, height: 140 } };
+
+            html5QrCode.start(
+                { facingMode: "environment" },
+                config,
+                (decodedText) => {
+                    stopBarcodeScanner();
+                    document.getElementById('barcode-input').value = decodedText;
+                    lookupBarcode(decodedText);
+                },
+                () => {}
+            ).then(() => {
+                isScannerRunning = true;
+                btn.innerHTML = `<i data-lucide="video-off" class="w-3.5 h-3.5"></i> Stoppen`;
+                refreshIcons();
+            }).catch(() => {
+                wrapper.classList.add('hidden');
+                showToast("Kamera konnte nicht gestartet werden (Berechtigung prüfen).", "error");
+            });
+        }
+
+        function stopBarcodeScanner() {
+            const wrapper = document.getElementById('qr-reader-wrapper');
+            const btn = document.getElementById('btn-toggle-scanner');
+            if (html5QrCode && isScannerRunning) {
+                html5QrCode.stop().then(() => {
+                    html5QrCode.clear();
+                    isScannerRunning = false;
+                }).catch(() => { isScannerRunning = false; });
+            }
+            if (wrapper) wrapper.classList.add('hidden');
+            if (btn) {
+                btn.innerHTML = `<i data-lucide="video" class="w-3.5 h-3.5"></i> Kamera starten`;
+                refreshIcons();
+            }
+        }
+
+        async function lookupBarcode(rawCode) {
+            const code = (rawCode || '').trim();
+            if (!code) {
+                showToast("Bitte Barcode eingeben oder scannen.", "error");
+                return;
+            }
+
+            setFoodLoading(true, `Suche Produkt ${code}...`);
+            try {
+                const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json`);
+                const json = await res.json();
+
+                if (json.status !== 1 || !json.product) {
+                    showToast("Produkt nicht in der Datenbank gefunden.", "error");
+                    return;
+                }
+
+                const p = json.product;
+                const n = p.nutriments || {};
+                const productName = p.product_name_de || p.product_name || `Produkt (${code})`;
+
+                barcodeBaseNutrition = {
+                    name: productName,
+                    calories: parseSafeNumber(n['energy-kcal_100g'] || n['energy-kcal']),
+                    protein: parseSafeNumber(n['proteins_100g'] || n['proteins']),
+                    carbs: parseSafeNumber(n['carbohydrates_100g'] || n['carbohydrates']),
+                    fat: parseSafeNumber(n['fat_100g'] || n['fat'])
+                };
+
+                document.getElementById('barcode-product-name').textContent = productName;
+                document.getElementById('barcode-base-info').textContent = `${Math.round(barcodeBaseNutrition.calories)} kcal / 100g`;
+                document.getElementById('barcode-grams').value = 100;
+                document.getElementById('barcode-portion-box').classList.remove('hidden');
+
+                recalculateBarcodeMacros();
+                showToast("Produkt gefunden!", "success");
+            } catch (err) {
+                console.error(err);
+                showToast("Fehler bei der Barcode-Abfrage.", "error");
+            } finally {
+                setFoodLoading(false);
+            }
+        }
+
+        function recalculateBarcodeMacros() {
+            if (!barcodeBaseNutrition) return;
+            const grams = Math.max(parseSafeNumber(document.getElementById('barcode-grams').value), 0);
+            const factor = grams / 100;
+
+            populateFoodForm({
+                name: `${barcodeBaseNutrition.name} (${grams}g)`,
+                calories: barcodeBaseNutrition.calories * factor,
+                protein: barcodeBaseNutrition.protein * factor,
+                carbs: barcodeBaseNutrition.carbs * factor,
+                fat: barcodeBaseNutrition.fat * factor
+            });
+        }
+
+        // =========================================================================
+        // 9. CRUD OPERATIONS (FOOD, ACTIVITIES, SETTINGS, BACKUP)
+        // =========================================================================
+        function saveFoodEntry(e) {
+            e.preventDefault();
+            const day = ensureDayData(currentDate);
+            const editId = document.getElementById('edit-food-id').value;
+
+            const entry = {
+                id: editId || ('meal_' + Date.now()),
+                category: document.getElementById('food-category').value,
+                name: document.getElementById('food-name').value.trim(),
+                calories: parseSafeNumber(document.getElementById('food-calories').value),
+                protein: parseSafeNumber(document.getElementById('food-protein').value),
+                carbs: parseSafeNumber(document.getElementById('food-carbs').value),
+                fat: parseSafeNumber(document.getElementById('food-fat').value)
+            };
+
+            if (editId) {
+                const idx = day.meals.findIndex(m => m.id === editId);
+                if (idx !== -1) day.meals[idx] = entry;
+                showToast("Eintrag aktualisiert.", "success");
+            } else {
+                day.meals.push(entry);
+                showToast("Mahlzeit hinzugefügt!", "success");
+            }
+
+            saveState();
+            renderAll();
+            closeFoodModal();
+        }
+
+        function editFoodEntry(id) {
+            const day = ensureDayData(currentDate);
+            const item = day.meals.find(m => m.id === id);
+            if (!item) return;
+
+            openFoodModal('text', item.category);
+            document.getElementById('food-modal-title').textContent = 'Eintrag bearbeiten';
+            document.getElementById('edit-food-id').value = item.id;
+            populateFoodForm(item);
+        }
+
+        function deleteFoodEntry(id) {
+            const day = ensureDayData(currentDate);
+            day.meals = day.meals.filter(m => m.id !== id);
+            saveState();
+            renderAll();
+            showToast("Eintrag entfernt.", "info");
+        }
+
+        // --- Activities ---
+        function openActivityModal() {
+            document.getElementById('activity-modal').classList.remove('hidden');
+            document.getElementById('activity-form').reset();
+            document.getElementById('ai-activity-text').value = '';
+            calculatePresetActivity();
+            refreshIcons();
+        }
+
+        function closeActivityModal() {
+            document.getElementById('activity-modal').classList.add('hidden');
+        }
+
+        function calculatePresetActivity() {
+            const select = document.getElementById('activity-preset');
+            const selectedOption = select.options[select.selectedIndex];
+            const rate = select.value;
+            const duration = parseSafeNumber(document.getElementById('activity-duration').value);
+
+            if (rate !== 'custom') {
+                document.getElementById('activity-name').value = selectedOption.getAttribute('data-name');
+                document.getElementById('activity-calories').value = Math.round(Number(rate) * duration);
+            }
+        }
+
+        async function analyzeActivityText() {
+            const query = document.getElementById('ai-activity-text').value.trim();
+            if (!query) {
+                showToast("Bitte beschreibe deine Sporteinheit.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('btn-analyze-activity');
+            btn.disabled = true;
+            btn.textContent = "...";
+
+            const systemPrompt = `Du bist ein Sportwissenschaftler. Schätze Dauer (in Minuten) und verbrannte Kalorien (für eine durchschnittliche Person) für die beschriebene Aktivität als JSON.
+            Schema: { "name": "Bezeichnung der Aktivität", "duration": Zahl, "calories": Zahl }`;
+
+            try {
+                const data = await callGeminiAPI([{ text: query }], systemPrompt);
+                document.getElementById('activity-preset').value = 'custom';
+                if (data.name) document.getElementById('activity-name').value = data.name;
+                if (data.duration) document.getElementById('activity-duration').value = Math.round(parseSafeNumber(data.duration));
+                if (data.calories) document.getElementById('activity-calories').value = Math.round(parseSafeNumber(data.calories));
+                showToast("Aktivität berechnet!", "success");
+            } catch (e) {
+                showToast("KI-Berechnung fehlgeschlagen – API-Key prüfen.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Berechnen`;
+                refreshIcons();
+            }
+        }
+
+        function saveActivityEntry(e) {
+            e.preventDefault();
+            const day = ensureDayData(currentDate);
+            day.activities.push({
+                id: 'act_' + Date.now(),
+                name: document.getElementById('activity-name').value.trim(),
+                duration: parseSafeNumber(document.getElementById('activity-duration').value),
+                calories: parseSafeNumber(document.getElementById('activity-calories').value)
+            });
+            saveState();
+            renderAll();
+            closeActivityModal();
+            showToast("Sporteinheit gespeichert!", "success");
+        }
+
+        function deleteActivityEntry(id) {
+            const day = ensureDayData(currentDate);
+            day.activities = day.activities.filter(a => a.id !== id);
+            saveState();
+            renderAll();
+            showToast("Aktivität gelöscht.", "info");
+        }
+
         // --- Settings & Backup ---
         function openSettingsModal() {
             document.getElementById('settings-modal').classList.remove('hidden');
@@ -462,7 +2244,71 @@
             closeSettingsModal();
             showToast("Einstellungen gespeichert!", "success");
         }
-// ... existing code ...
+
+        function exportDataJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nutriflow-backup-${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Backup heruntergeladen!", "success");
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = sanitizeState(JSON.parse(e.target.result));
+                    if (parsed) {
+                        appState = parsed;
+                        saveState();
+                        renderAll();
+                        closeSettingsModal();
+                        showToast("Backup erfolgreich wiederhergestellt!", "success");
+                    } else {
+                        throw new Error("Ungültiges Format");
+                    }
+                } catch (err) {
+                    showToast("Ungültige Backup-Datei.", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // =========================================================================
+        // 10. UTILITIES, APPLE TOUCH ICON, SHORTCUTS & INIT
+        // =========================================================================
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-mint-700 text-white border-sun-400',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-slate-800 text-white border-mint-400'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl border-l-4 text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-6px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
         function generateAppleTouchIcon() {
             try {
                 const canvas = document.createElement('canvas');
@@ -471,14 +2317,12 @@
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
 
-                // Leaf green gradient background (#469110 -> #2d600a)
                 const grad = ctx.createLinearGradient(0, 0, 180, 180);
                 grad.addColorStop(0, '#469110');
                 grad.addColorStop(1, '#2d600a');
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, 180, 180);
 
-                // Sunny yellow leaf (#FFFF66)
                 ctx.fillStyle = '#FFFF66';
                 ctx.beginPath();
                 ctx.moveTo(132, 46);
@@ -490,7 +2334,6 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Leaf vein
                 ctx.strokeStyle = '#2d600a';
                 ctx.lineWidth = 8;
                 ctx.lineCap = 'round';
@@ -518,7 +2361,6 @@
                     } else if (openMode === 'sport' || openMode === 'activity') {
                         openActivityModal();
                     }
-                    // URL sauber halten, damit Neuladen den Dialog nicht erneut öffnet
                     if (window.history && window.history.replaceState) {
                         const cleanUrl = window.location.pathname + window.location.hash;
                         window.history.replaceState({}, document.title, cleanUrl);

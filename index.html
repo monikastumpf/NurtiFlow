@@ -11,7 +11,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#469110">
     <!-- App-Icon (SVG Favicon + dynamisches PNG Apple-Touch-Icon) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23469110'/%3E%3Cpath d='M72 28C48 28 30 44 30 68c0 3 .5 5.5 1 7.5 2 .5 4.5 1 7.5 1 24 0 40-18 40-42 0-3-.5-5-1.5-6.5z' fill='%23FFFF66'/%3E%3Cpath d='M32 74c9-12 20-23 33-32' stroke='%232d600a' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23469110'/%3E%3Cpath d='M72 28C48 28 30 44 30 68c0 3 .5 5.5 1 7.5 2 .5 4.5 1 7.5 1 24 0 40-18 40-42 0-3-.5-5-1.5-6.5z' fill='%23f5c542'/%3E%3Cpath d='M32 74c9-12 20-23 33-32' stroke='%232d600a' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
     <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
 
     <!-- Tailwind CSS -->
@@ -43,11 +43,11 @@
                             700: '#2d600a',
                         },
                         sun: {
-                            50: '#ffffed',
-                            100: '#ffffc2',
-                            200: '#ffff8f',
-                            400: '#FFFF66',
-                            500: '#e6e635',
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            400: '#f5c542',
+                            500: '#e0ad24',
                         },
                         coral: {
                             50: '#fff7ed',
@@ -161,7 +161,6 @@
 
         <!-- Dashboard Hero Card: Calorie Ring & Macros -->
         <section class="bg-white rounded-3xl p-6 shadow-soft border border-mint-100 relative overflow-hidden">
-            <!-- Subtle decorative gradient blobs in #469110 & #FFFF66 -->
             <div class="absolute -top-24 -right-24 w-60 h-60 bg-sun-400/35 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 -left-24 w-56 h-56 bg-mint-200/40 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -199,7 +198,6 @@
 
                 <!-- Right: Macro Progress Bars -->
                 <div class="w-full md:w-64 space-y-3.5 order-3">
-                    <!-- Protein -->
                     <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-100">
                         <div class="flex justify-between items-center text-xs mb-1.5">
                             <span class="font-bold text-slate-700 flex items-center gap-1.5">
@@ -212,7 +210,6 @@
                         </div>
                     </div>
 
-                    <!-- Carbs -->
                     <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-100">
                         <div class="flex justify-between items-center text-xs mb-1.5">
                             <span class="font-bold text-slate-700 flex items-center gap-1.5">
@@ -225,7 +222,6 @@
                         </div>
                     </div>
 
-                    <!-- Fat -->
                     <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-100">
                         <div class="flex justify-between items-center text-xs mb-1.5">
                             <span class="font-bold text-slate-700 flex items-center gap-1.5">
@@ -391,7 +387,6 @@
     <!-- ===================================================================== -->
     <div id="food-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
-            <!-- Modal Header -->
             <div class="px-6 py-4 border-b border-mint-100 flex items-center justify-between bg-mint-50/50">
                 <h3 id="food-modal-title" class="font-bold text-lg text-slate-800">Mahlzeit erfassen</h3>
                 <button onclick="closeFoodModal()" class="p-2 rounded-xl hover:bg-slate-200/70 text-slate-500 transition">
@@ -399,7 +394,6 @@
                 </button>
             </div>
 
-            <!-- Input Mode Tabs -->
             <div class="grid grid-cols-4 gap-1 p-2 bg-mint-50/80 mx-5 mt-4 rounded-2xl border border-mint-100">
                 <button type="button" onclick="switchFoodTab('text')" id="tab-btn-text" class="food-tab-btn py-2 px-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1 transition">
                     <i data-lucide="sparkles" class="w-4 h-4"></i> Text / KI
@@ -415,7 +409,6 @@
                 </button>
             </div>
 
-            <!-- Modal Body (Scrollable) -->
             <div class="p-5 overflow-y-auto space-y-5 flex-1">
 
                 <!-- TAB 1: TEXT / KI -->
@@ -695,12 +688,16 @@
                             </a>
                         </div>
                         <div class="relative flex items-center gap-1.5">
-                            <input type="password" id="setting-api-key" autocomplete="off" placeholder="Optional: AIzaSy... (bleibt lokal auf deinem Gerät)"
+                            <input type="password" id="setting-api-key" autocomplete="off" placeholder="AIzaSy... (bleibt lokal auf deinem Gerät)"
                                 class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-mint-500 focus:bg-white">
                             <button type="button" onclick="toggleApiKeyVisibility()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition" title="Anzeigen/Verbergen">
                                 <i id="api-key-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
                             </button>
+                            <button type="button" id="btn-test-api-key" onclick="testApiKeyConnection()" class="px-3 py-2.5 rounded-xl bg-sun-400 hover:bg-sun-500 text-mint-700 font-bold text-xs transition shrink-0 border border-mint-500/20">
+                                Testen
+                            </button>
                         </div>
+                        <div id="api-key-test-result" class="hidden text-[11px] font-semibold px-3 py-2 rounded-xl"></div>
                         <p class="text-[11px] text-slate-400">Wird nur benötigt, wenn du die App über GitHub Pages / deinen iPhone-Homescreen nutzt. Der Key wird ausschließlich lokal im Browser gespeichert.</p>
                     </div>
 
@@ -754,7 +751,6 @@
     <!-- ===================================================================== -->
     <div id="coach-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl h-[88vh] sm:h-[620px] flex flex-col overflow-hidden">
-            <!-- Coach Header -->
             <div class="px-5 py-4 border-b border-mint-100 flex items-center justify-between bg-gradient-to-r from-mint-50 to-sun-50">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-mint-500 to-mint-700 text-sun-400 flex items-center justify-center shadow-md shadow-mint-500/20">
@@ -775,12 +771,10 @@
                 </div>
             </div>
 
-            <!-- Chat Messages Feed -->
             <div id="coach-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-50/60">
                 <!-- Dynamic messages -->
             </div>
 
-            <!-- Quick Prompt Chips -->
             <div class="px-4 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto">
                 <button type="button" onclick="sendCoachQuickPrompt('Ich möchte heute das gleiche Frühstück wie gestern essen. Bitte schlag es mir zum Eintragen vor.')"
                     class="shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full bg-sun-50 hover:bg-sun-100 text-mint-700 border border-sun-200 transition">
@@ -800,7 +794,6 @@
                 </button>
             </div>
 
-            <!-- Chat Input Form -->
             <form onsubmit="handleCoachSubmit(event)" class="p-3.5 bg-white border-t border-slate-100 flex items-center gap-2">
                 <input type="text" id="coach-input" placeholder="Frag nach Mahlzeiten, Rezepten oder Tipps..."
                     class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-mint-500 focus:bg-white transition">
@@ -821,6 +814,8 @@
         const IDB_NAME = 'NutriFlowDB';
         const IDB_STORE = 'state';
         const apiKey = ""; // Canvas runtime injects key automatically if run inside Gemini
+        // Aktuelle kostenlose Gemini-Modelle (Stand Ende 2026) mit automatischem Fallback
+        const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash'];
 
         const DEFAULT_SETTINGS = {
             calories: 2100,
@@ -964,7 +959,6 @@
             }
             renderAll();
 
-            // Async check IndexedDB (only apply if newer than current in-memory state)
             loadFromIDB().then(idbRaw => {
                 const idbState = sanitizeState(idbRaw);
                 if (idbState && idbState.lastUpdated > appState.lastUpdated) {
@@ -1476,23 +1470,51 @@
         }
 
         // =========================================================================
-        // 5. GEMINI AI INTEGRATION (TEXT, VOICE, PHOTO, SPORT)
+        // 5. GEMINI AI INTEGRATION (MIT AUTOMATISCHEM MODELL-FALLBACK)
         // =========================================================================
-        async function callGeminiAPI(parts, systemPrompt) {
-            const activeKey = getActiveApiKey();
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeKey)}`;
+        function parseGeminiJson(rawText) {
+            const cleaned = String(rawText || '')
+                .replace(/^```(?:json)?\s*/i, '')
+                .replace(/\s*```$/i, '')
+                .trim();
+            return JSON.parse(cleaned);
+        }
+
+        function formatGeminiError(err) {
+            const msg = String(err?.message || err || '');
+            if (msg.includes('NO_API_KEY')) {
+                return "Bitte trage zuerst deinen Gemini API-Key in den Einstellungen (oben rechts) ein.";
+            }
+            if (msg.includes('HTTP 400') && msg.toLowerCase().includes('api key')) {
+                return "API-Key ungültig – bitte prüfe, ob er vollständig kopiert wurde (beginnt mit AIzaSy...).";
+            }
+            if (msg.includes('HTTP 403')) {
+                return "Zugriff verweigert (403) – bitte prüfe deinen API-Key in Google AI Studio.";
+            }
+            if (msg.includes('HTTP 429')) {
+                return "Kurzzeitig zu viele Anfragen (Limit erreicht). Bitte 1 Minute warten.";
+            }
+            return `KI-Fehler: ${msg.slice(0, 110)}`;
+        }
+
+        async function requestGemini({ contents, systemPrompt, overrideKey = null }) {
+            const activeKey = (overrideKey !== null ? overrideKey : getActiveApiKey()).trim();
+            if (!activeKey) {
+                throw new Error('NO_API_KEY');
+            }
 
             const payload = {
-                contents: [{ role: "user", parts }],
+                contents,
                 systemInstruction: { parts: [{ text: systemPrompt }] },
                 generationConfig: {
-                    responseMimeType: "application/json",
-                    temperature: 0.2
+                    responseMimeType: "application/json"
                 }
             };
 
-            let delay = 1000;
-            for (let attempt = 0; attempt < 3; attempt++) {
+            let lastError = null;
+
+            for (const model of GEMINI_MODELS) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(activeKey)}`;
                 try {
                     const response = await fetch(url, {
                         method: 'POST',
@@ -1501,18 +1523,78 @@
                     });
 
                     if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
+                        let detail = '';
+                        try {
+                            const errJson = await response.json();
+                            detail = errJson?.error?.message || '';
+                        } catch (e) {}
+                        const err = new Error(`HTTP ${response.status}${detail ? ' – ' + detail : ''}`);
+                        // Bei 404 (Modell nicht verfügbar) nächstes Fallback-Modell probieren
+                        if (response.status === 404) {
+                            lastError = err;
+                            continue;
+                        }
+                        throw err;
                     }
 
                     const result = await response.json();
                     const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                     if (!text) throw new Error("Leere KI-Antwort");
-                    return JSON.parse(text);
+                    return { data: parseGeminiJson(text), model };
                 } catch (err) {
-                    if (attempt === 2) throw err;
-                    await new Promise(res => setTimeout(res, delay));
-                    delay *= 2;
+                    lastError = err;
+                    // Bei Auth-/Key-Fehlern sofort abbrechen, nicht sinnlos weitere Modelle testen
+                    if (String(err.message).includes('HTTP 400') || String(err.message).includes('HTTP 403')) {
+                        throw err;
+                    }
                 }
+            }
+
+            throw lastError || new Error("Verbindung zur KI fehlgeschlagen");
+        }
+
+        async function callGeminiAPI(parts, systemPrompt) {
+            const { data } = await requestGemini({
+                contents: [{ role: "user", parts }],
+                systemPrompt
+            });
+            return data;
+        }
+
+        async function testApiKeyConnection() {
+            const input = document.getElementById('setting-api-key');
+            const btn = document.getElementById('btn-test-api-key');
+            const resultBox = document.getElementById('api-key-test-result');
+            const keyToTest = (input?.value || '').trim();
+
+            if (!keyToTest) {
+                resultBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200';
+                resultBox.textContent = 'Bitte füge zuerst deinen API-Key (AIzaSy...) in das Feld ein.';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '...';
+            resultBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-xl bg-slate-100 text-slate-600';
+            resultBox.textContent = 'Teste Verbindung zu Google Gemini...';
+
+            try {
+                const { model } = await requestGemini({
+                    contents: [{ role: 'user', parts: [{ text: 'Antworte mit {"ok": true}' }] }],
+                    systemPrompt: 'Gib ausschließlich {"ok": true} als JSON zurück.',
+                    overrideKey: keyToTest
+                });
+                // Key direkt sichern, damit man ihn nicht vergessen kann
+                appState.settings.customApiKey = keyToTest;
+                saveState();
+                resultBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-xl bg-mint-50 text-mint-700 border border-mint-200';
+                resultBox.textContent = `✅ Verbindung klappt! (${model}) – Key wurde gespeichert.`;
+            } catch (err) {
+                resultBox.className = 'text-[11px] font-semibold px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200';
+                resultBox.textContent = `❌ ${formatGeminiError(err)}`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Testen';
             }
         }
 
@@ -1533,7 +1615,7 @@
                 showToast("Nährwerte erfolgreich berechnet!", "success");
             } catch (e) {
                 console.error(e);
-                showToast("KI nicht erreichbar – bitte API-Key in den Einstellungen prüfen oder Werte manuell eintragen.", "error");
+                showToast(formatGeminiError(e), "error");
             } finally {
                 setFoodLoading(false);
             }
@@ -1577,7 +1659,7 @@
                 showToast("Foto ausgewertet! Bitte Werte kurz prüfen.", "success");
             } catch (e) {
                 console.error(e);
-                showToast("Foto-Analyse fehlgeschlagen – API-Key in Einstellungen prüfen.", "error");
+                showToast(formatGeminiError(e), "error");
             } finally {
                 setFoodLoading(false);
             }
@@ -1799,44 +1881,20 @@ Antworte ausschließlich als JSON mit folgendem Schema:
   ]
 }`;
 
-            const apiContents = coachChatHistory.slice(-8).map(m => ({
+            // Sicherstellen, dass der Verlauf für Gemini immer mit 'user' beginnt und endet
+            let recentTurns = coachChatHistory.slice(-8).map(m => ({
                 role: m.role === 'user' ? 'user' : 'model',
                 parts: [{ text: m.text }]
             }));
+            while (recentTurns.length > 0 && recentTurns[0].role !== 'user') {
+                recentTurns.shift();
+            }
 
             try {
-                const activeKey = getActiveApiKey();
-                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeKey)}`;
-                const payload = {
-                    contents: apiContents,
-                    systemInstruction: { parts: [{ text: systemPrompt }] },
-                    generationConfig: {
-                        responseMimeType: "application/json",
-                        temperature: 0.5
-                    }
-                };
-
-                let resultData = null;
-                let delay = 1000;
-                for (let attempt = 0; attempt < 3; attempt++) {
-                    try {
-                        const res = await fetch(url, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                        const json = await res.json();
-                        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-                        if (!rawText) throw new Error("Leere Antwort");
-                        resultData = JSON.parse(rawText);
-                        break;
-                    } catch (err) {
-                        if (attempt === 2) throw err;
-                        await new Promise(r => setTimeout(r, delay));
-                        delay *= 2;
-                    }
-                }
+                const { data: resultData } = await requestGemini({
+                    contents: recentTurns,
+                    systemPrompt
+                });
 
                 document.getElementById(typingId)?.remove();
                 coachChatHistory.push({
@@ -1849,7 +1907,7 @@ Antworte ausschließlich als JSON mit folgendem Schema:
                 document.getElementById(typingId)?.remove();
                 coachChatHistory.push({
                     role: 'model',
-                    text: "Ich konnte gerade keine Verbindung herstellen. Wenn du NutriFlow über GitHub / dein iPhone nutzt, hinterlege bitte einmalig deinen kostenlosen **Gemini API-Key** in den Einstellungen (oben rechts).",
+                    text: `${formatGeminiError(err)}`,
                     suggestions: []
                 });
                 renderCoachMessages();
@@ -2141,7 +2199,7 @@ Antworte ausschließlich als JSON mit folgendem Schema:
                 if (data.calories) document.getElementById('activity-calories').value = Math.round(parseSafeNumber(data.calories));
                 showToast("Aktivität berechnet!", "success");
             } catch (e) {
-                showToast("KI-Berechnung fehlgeschlagen – API-Key prüfen.", "error");
+                showToast(formatGeminiError(e), "error");
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Berechnen`;
@@ -2184,6 +2242,8 @@ Antworte ausschließlich als JSON mit folgendem Schema:
                 apiKeyInput.value = appState.settings.customApiKey || '';
                 apiKeyInput.type = 'password';
             }
+            const resultBox = document.getElementById('api-key-test-result');
+            if (resultBox) resultBox.className = 'hidden';
             updateStorageWarningUI();
             refreshIcons();
         }
@@ -2306,7 +2366,7 @@ Antworte ausschließlich als JSON mit folgendem Schema:
                 toast.style.opacity = '0';
                 toast.style.transform = 'translateY(-6px)';
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 4000);
         }
 
         function generateAppleTouchIcon() {
@@ -2323,7 +2383,7 @@ Antworte ausschließlich als JSON mit folgendem Schema:
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, 180, 180);
 
-                ctx.fillStyle = '#FFFF66';
+                ctx.fillStyle = '#f5c542';
                 ctx.beginPath();
                 ctx.moveTo(132, 46);
                 ctx.bezierCurveTo(85, 46, 52, 76, 52, 122);
